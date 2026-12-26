@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>雾港夜局 · 好友牌桌</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#071920">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="雾港夜局">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<link rel="icon" href="index.icon.png">
+<script>window.harborNativeHome=false;</script>
+<style>
+.harbor-native #dock,.harbor-native #turn{display:none!important}
+#nativeLoading{display:none;position:fixed;inset:0;place-content:center;text-align:center;background:#071920;color:#efbd70;z-index:5}
+.harbor-native #nativeLoading:not([hidden]){display:grid}
+#nativeLoading button{max-width:180px;margin:12px auto}
+*{box-sizing:border-box}html,body{height:100%;margin:0;color:#ffedce;background:#071920;font-family:system-ui,sans-serif}
+body{overflow:hidden;overscroll-behavior:none}canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#dock{position:fixed;inset:0;background:linear-gradient(90deg,rgba(0,11,15,.8),transparent),url(port.png) center/cover;display:flex;align-items:safe center;padding:20px max(5vw,env(safe-area-inset-left));overflow:auto}
+main{width:min(410px,100%);background:rgba(5,26,32,.94);border:1px solid #ad7947;border-radius:20px;box-shadow:0 12px 55px #0007;padding:clamp(16px,3vw,32px);text-align:center}
+h1{font:700 clamp(32px,5.6vw,58px) Georgia,STKaiti,KaiTi,serif;margin:8px 0;letter-spacing:.08em}
+header{color:#efbd70;letter-spacing:.34em;font-size:12px}
+h2{font-size:16px;font-weight:500;letter-spacing:.08em;color:#eabe79}
+button,input,select{width:100%;border:1px solid #8a714f;border-radius:9px;padding:12px;font-size:16px;color:#ffedce;background:#102e33;margin:5px 0}
+input{background:#04181c;text-align:center}button{cursor:pointer;font-weight:600}button.primary{background:#efbd70;color:#0a1f22}button:active{opacity:.75}
+small{display:block;color:#a7bbb5;line-height:1.55;margin-top:12px}#msg{color:#ffb597;font-size:14px}
+#progress{width:100%;accent-color:#70ddb8;margin:16px 0}
+#turn{display:none;position:fixed;inset:0;background:#071920;text-align:center;place-content:center;color:#efbd70}
+@media (orientation:portrait){body.play #turn{display:grid}#dock{justify-content:center}}
+@media(max-height:520px){main{width:390px;padding:14px 24px}header{display:none}h2,h1{margin:4px}small{font-size:12px}}
+[hidden]{display:none!important}
+#dock{padding:10px max(16px,env(safe-area-inset-left));height:100dvh}
+#joinPanel{margin:4px 0 0;text-align:left}#joinPanel summary{cursor:pointer;color:#a7d6ce;padding:9px 4px;font-size:15px}
+#joinPanel input{font-size:16px;min-height:44px;text-align:left}
+#joinPanel button{min-height:44px}
+@media (max-height:420px) and (orientation:landscape){#dock{align-items:flex-start}main{margin:auto 0;padding:12px 18px}button,input,select{margin:4px 0;padding:10px}}
+.codeRow{display:flex;gap:8px}.codeRow input{flex:1;min-width:0}#clearInvite{width:74px;color:#edbc7b}
+#create{display:grid;grid-template-columns:1fr 1fr;gap:8px}#create select{min-width:0;padding:11px 6px}
+#joinPanel summary{text-align:center;color:#8ee4d0}#joinInvite{background:#166359}
+#msg{line-height:1.55}.version{color:#97b9ad;letter-spacing:1px;font-size:12px}
+@media (orientation:landscape) and (max-height:520px) {
+ main{width:min(700px,100%);margin:auto}h1{font-size:30px}h2{display:none}
+ #gate{display:grid;grid-template-columns:1fr 1.18fr;column-gap:12px;align-items:center}
+ #gate:has(#create[hidden]){display:block}
+ #joinPanel{grid-column:1/-1}small{margin-top:5px}
+ #joinPanel[open]{display:grid;grid-template-columns:2fr 1fr;gap:0 12px}
+ #joinPanel summary{grid-column:1/-1}
+}
+#teamOffer{position:fixed;inset:0;display:grid;place-items:center;background:#021011d9;z-index:10}
+#teamOffer section{width:min(410px,90vw);border:1px solid #c39652;border-radius:20px;background:#08282d;text-align:center;padding:24px;box-shadow:0 12px 55px #000b}
+#teamOffer h2{display:block;color:#ffedce;font-size:22px}
+#teamOffer p{color:#8ee4d0}#teamOffer button{width:47%;margin:12px 1% 0}
+#teamNotice{position:fixed;z-index:11;left:50%;top:10%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#08292d;color:#fff4d8;border:1px solid #eabb71;border-radius:10px;padding:12px 24px}
+#portrait{display:flex;align-items:center;gap:12px}
+#rename{width:86px;padding:3px;display:flex;align-items:center;justify-content:space-evenly;flex-shrink:0;color:#9be0ca}
+.face{flex:none;width:38px;height:38px;border-radius:50%;border:3px solid #efbd70;background:#fff0d4;padding:3px;object-fit:cover}
+.face.photo{padding:0}#profilePreview{width:68px;height:68px;border-width:4px}#identity{width:min(420px,94vw);max-height:94dvh;overflow:auto;padding:17px 21px;border:1px solid #c39652;border-radius:20px;background:#08282d;color:#ffedce;text-align:center}
+#identity::backdrop{background:#021011d9}#identity h2{display:block;font-size:23px;margin:0 0 12px}
+#identity small{margin:5px 0 9px}
+#faces,#frames{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#faces button,#frames button{height:46px;padding:2px;display:grid;place-items:center;line-height:1;font-size:15px}
+#faces .face{border:none;padding:5px;width:34px;height:34px}
+#identity button[aria-pressed=true]{border:2px solid #ffd289;background:#22635c}
+#identity output{font-size:14px}#newName{min-width:0}#identity::backdrop{overscroll-behavior:contain}
+@media (max-height:470px) and (orientation:landscape){#identity{width:min(680px,95vw);padding:12px 24px}#profileForm{display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:4px 24px}#nameTitle,#portrait,#identity small{grid-column:1}#faces,#frames,#nameActions{grid-column:2}#faces{grid-row:1}#frames{grid-row:2}#nameActions{grid-row:3}#identity output{grid-column:1/-1}#identity h2{margin:0}}
+#identity output{display:block;color:#ffb597}
+#friendStatus{color:#8ee4d0;font-size:13px}#friends{font-weight:500;color:#9be0ca}
+
+#dock{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:flex-start;background:linear-gradient(180deg,#07182040,#04151dd9 78%),url(port.png) center 39%/cover}
+main{width:min(440px,100%);background:linear-gradient(#071c2300 16%,#061a20ef 46%,#07191f 100%);border:0;border-radius:20px;box-shadow:none;padding:0 15px 12px;margin:auto 0;position:relative}
+#profileBar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 -8px}
+#rename,#shopOpen{display:flex;align-items:center;gap:8px;color:#ffebca;font-size:15px;line-height:20px;width:auto;background:#05181eec;border:1px solid #c49250aa;min-height:44px;padding:4px 11px;border-radius:24px}
+#rename{padding-left:4px;max-width:60%}#profileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rename .edit{font-size:12px;white-space:nowrap;color:#97d8c6}
+.coin,#wallet,#shopBal{color:#f4c77c}.hero{height:clamp(128px,25vh,245px);position:relative;display:flex;flex-direction:column;justify-content:center;isolation:isolate;text-align:left;padding-left:4%;overflow:hidden}
+.hero h1{margin:8px 0 0;font:900 clamp(32px,10.4vw,47px) KaiTi,STKaiti,serif;color:#ffdfa8;letter-spacing:.04em;text-shadow:0 4px 5px #090e0e,0 1px 20px #000}
+.hero header{font-size:10px;color:#fbd492;display:block;text-shadow:0 2px 6px #000}.hero h2{display:block;color:#b9e2d3;font-size:13px;font-weight:600;letter-spacing:.24em;margin:12px 0;text-shadow:0 2px 5px #000}
+.cutout{background-image:url(actors.png);background-size:200% 200%;background-repeat:no-repeat;aspect-ratio:1/1}
+#homeSkin{position:absolute;height:min(100%,55vw);right:-6%;bottom:0;z-index:-1;mask-image:linear-gradient(black 80%,transparent);filter:drop-shadow(0 6px 15px #271000)}
+#gate{display:block}#nickname,#create #kind{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;padding:0;margin:0}
+#nav{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #806645;margin-bottom:13px}
+#nav button{background:transparent;border:0;border-radius:0;color:#a6bcb5;position:relative;margin:0;font-size:18px;padding:13px 0}
+#nav button[aria-pressed=true]{color:#ffdc95;background:linear-gradient(0deg,#ad71342e,transparent);box-shadow:inset 0 -3px #efba6c}
+#classicList,#partyGames,#shelves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#classicList button,#partyGames button{display:flex;align-items:center;gap:9px;margin:0;padding:0 11px;height:clamp(43px,6vh,56px);font-size:16px;text-align:left;background:linear-gradient(105deg,#16383d,#0c252c);border:1px solid #375455;color:#e3e7d8}
+#modePage button b{color:#b4d7c7;font-weight:600;font-size:20px;min-width:23px;text-align:center;font-family:Georgia,serif}
+#modePage button[aria-pressed=true]{border-color:#f1bf73;color:#ffe1a3;background:linear-gradient(105deg,#644525,#2e3129);box-shadow:0 0 10px #d69a3920}
+#modePage button[aria-pressed=true] b{color:#ffda90}#partyGames button{height:73px;display:grid;gap:2px;align-content:center;justify-items:center}#partyGames small{font-size:12px;font-weight:400;margin:0}
+.caption{color:#e4c487;font-size:14px;padding:5px 0 14px}
+#create{display:flex;align-items:center;justify-content:center;gap:8px;margin:7px 0 2px;color:#a6c1b9;font-size:14px}
+#create #region{width:auto;border:none;appearance:auto;background:#071c21;color:#99ebce;padding:3px 4px;min-height:34px;font-size:15px}
+#start{min-height:52px;font-weight:800;font-size:19px;color:#291c0a;letter-spacing:2px;background:linear-gradient(#ffdd96,#e9ab58);border:1px solid #ffdc93;box-shadow:inset 0 -2px #ac7431}
+#solo,#friends{color:#c6eee1;font-size:16px;min-height:45px;border-color:#427369}#joinPanel summary{color:#eacc93;font-size:16px;padding:10px}
+#hint{font-size:11px;color:#8da9a2;margin-top:3px}#friendStatus{margin:4px}#joinPanel[open]{display:block}
+#store{width:min(460px,94vw);max-height:92dvh;border:1px solid #cda261;background:linear-gradient(#102f35,#05191e);border-radius:18px;color:#fff4d8;text-align:center;padding:15px 18px}
+#store::backdrop{background:#010a10d9}#store h2{display:block;margin:4px auto;font-size:26px;font-weight:bold}#shopClose{position:absolute;right:12px;width:42px;padding:6px;top:8px;background:transparent;font-size:20px}
+#shopBal{margin:7px 0 16px}#shelves article{border:1px solid #577164;background:#061b21;border-radius:12px;padding:7px}
+#shelves .cutout{width:min(33vw,140px,18vh);margin:auto}#shelves label{display:block;padding:5px 0;color:#ffdda0}#shelves button{font-size:14px;padding:10px 0;margin:2px 0}#shelves button:disabled{opacity:.55}
+#shopMsg,.fine{font-size:13px;margin:12px 0 0}.fine{color:#b0c9bd}
+@media(min-width:790px) and (min-height:540px){#dock{justify-content:flex-start;padding-left:8vw}main{background:linear-gradient(#07171ad4,#071920fa);padding:16px 27px;box-shadow:0 10px 40px #0009;border:1px solid #85613b}.hero{height:min(22vh,184px)}}
+@media(max-height:735px) and (orientation:portrait){.hero{height:126px}#nav button{padding:9px}#classicList button{height:42px}#nav{margin-bottom:8px}#create{margin:1px 0}#hint{display:none}#homeSkin{right:1%}}
+@media(max-height:539px) and (orientation:landscape){main{width:min(830px,100%);padding:8px 18px;background:#051c23ef}.hero{display:none}#gate{display:grid;grid-template-columns:1.28fr 1fr;gap:3px 16px}#nav{grid-column:1;grid-row:1;margin-bottom:3px}#modePage{grid-column:1;grid-row:2/6}
+#classicList button{height:39px;font-size:14px}#classicList{gap:5px}#create{grid-column:2;grid-row:1;margin:0}#start{grid-column:2;grid-row:2;margin:0}#gate>.codeRow{grid-column:2;grid-row:3}#joinPanel{grid-column:2;grid-row:4/6;margin:0}#hint{display:none}#partyGames button{height:59px}#nav button{font-size:16px;padding:7px}#profileBar{margin:0}#profileBar button{margin:2px 0}#shelves{grid-template-columns:repeat(4,1fr)}#store{width:93vw}#gate:has(#create[hidden]){display:block}}
+</style><link rel="stylesheet" href="web.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="雾港夜局 · 八种好友牌桌玩法，在电脑和手机上创建房间、邀请朋友一起玩。">
+</head>
+<body>
+<div id="nativeLoading"><p id="nativeStatus">正在加载雾港夜局…</p><button id="nativeRetry" hidden onclick="location.reload()">重新加载</button></div>
+<canvas id="canvas" tabindex="0">此浏览器无法运行游戏</canvas>
+<dialog id="identity" aria-labelledby="nameTitle"><form id="profileForm">
+<h2 id="nameTitle">个人资料</h2>
+<div id="portrait"><img class="face" alt="头像预览" id="profilePreview"><input id="newName" placeholder="输入 1 至 7 个字" maxlength="7" aria-label="新昵称" autocomplete="nickname"></div>
+<div id="faces" aria-label="选择头像"></div>
+<input type="file" id="avatarUpload" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" hidden>
+<div id="frames" aria-label="选择头像框"></div>
+<small>头像和昵称在同桌可见。仅同步裁剪后的小图，好友码不变。</small>
+<output id="nameError" role="status"></output><div id="nameActions" class="codeRow"><button type="button" id="cancelName">取消</button><button type="submit" class="primary" id="saveName">保存资料</button></div>
+</form></dialog>
+<div id="dock"><main>
+<div id="profileBar"><button type="button" id="rename"><img alt="" class="face" id="homeAvatar"><span id="profileName">个人资料</span><span class="edit">改名</span></button><button type="button" id="shopOpen"><span class="coin">◆</span><span id="wallet">300</span>　商城</button></div>
+<div class="hero"><header>F O G　 H A R B O R</header><h1>雾港夜局</h1><div id="homeSkin" class="cutout"></div><h2 id="heading">好友联机</h2></div>
+<form id="gate">
+<input id="nickname" aria-label="当前昵称" autocomplete="nickname" placeholder="输入昵称" maxlength="7" required>
+<input id="appid" type="hidden">
+<div id="nav" role="group" aria-label="游戏大厅">
+<button type="button" id="classicTab" aria-pressed="true">经典玩法</button>
+<button type="button" id="partyTab" aria-pressed="false">娱乐模式</button></div>
+<div id="modePage"><div id="classicList"></div><section id="partyList" hidden><div class="caption">海克斯三选一　·　每轮主动技</div><div id="partyGames"></div></section></div>
+<div id="create"><label for="region">联机节点</label>
+<select id="region" aria-label="服务器地区"><option value="hk">中国香港</option><option value="asia">新加坡</option><option value="jp">日本 · 东京</option></select>
+<select id="kind" aria-label="玩法"><option value="0">暗牌交锋</option><option value="1">吹牛骰子</option><option value="2">德州扑克</option><option value="3">炸金花</option><option value="4">浦城炸弹</option><option value="5">浦城麻将</option><option value="6">福州麻将</option><option value="7">四川麻将</option></select>
+</div>
+<button class="primary" id="start" type="submit">创建联机房间</button>
+<div class="codeRow"><button type="button" id="solo">单人练习</button><button type="button" id="friends">我的好友</button></div>
+<details id="joinPanel"><summary>加入好友房间</summary>
+<div class="codeRow"><input id="invite" type="text" autocomplete="off" placeholder="粘贴邀请链接或房间码" spellcheck="false" maxlength="1024" aria-label="房间邀请码"><button id="clearInvite" type="button">清空</button></div>
+<button id="joinInvite" type="button">加入朋友房间</button></details>
+<button type="button" id="cancelInvite" hidden>清除房间号，返回大厅</button>
+</form>
+<progress id="progress" hidden></progress><div id="msg" role="status"></div><small id="netHint" hidden>当前网络已断开，恢复后可联机。</small><button type="button" id="reloadWeb" hidden>重新加载</button>
+<div id="friendStatus" role="status"></div><small id="hint">开房免费　·　语音默认关闭　·　网页版 1.0.13</small>
+<button id="roomPortal" type="button" aria-label="扫码打开网页版"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 1h9v9H1zM3 3v5h5V3zm1.5 1.5h2v2h-2zM14 1h9v9h-9zm2 2v5h5V3zm1.5 1.5h2v2h-2zM1 14h9v9H1zm2 2v5h5v-5zm1.5 1.5h2v2h-2zM13 13h4v4h-4zm7 0h3v7h-3zm-7 6h3v4h-3zm5 2h5v2h-5z"/></svg>扫码打开</button>
+</main></div>
+<div id="safe"></div>
+<dialog id="handoff" aria-labelledby="shareTitle">
+<h2 id="shareTitle">邀请好友入座</h2><div id="qr"></div>
+<input aria-label="邀请内容" readonly type="text" id="shareText">
+<small id="shareHelp" role="status"></small>
+<div class="codeRow"><button class="primary" id="copyLink">复制网址</button><button id="sendLink">分享</button><button id="copyRoom">复制房间码</button></div>
+<button id="shareDone">关闭</button></dialog>
+<dialog id="store"><button id="shopClose" aria-label="关闭商城">×</button><h2>雾港商店</h2>
+<div id="shopBal"></div><div id="storeTabs"><button id="outfits">角色外观</button><button id="finishes">结算特效</button></div><div id="shelves"></div>
+<p id="shopMsg" role="status">每轮结算 +5，完成一局 +60。仅解锁外观。</p>
+<p class="fine">雾港币保存在本机，与牌桌筹码分开。</p></dialog>
+<div id="turn">横屏玩，牌面更清楚<br><small>竖屏也可以直接操作</small></div>
+<div id="teamOffer" role="dialog" aria-modal="true" hidden><section>
+<header>FOG HARBOR</header><h2 id="teamWho"></h2><p id="teamWhat"></p><small>45 秒内有效，加入后默认关麦</small>
+<button id="refuseTeam">暂不加入</button><button class="primary" id="acceptTeam">接受邀请</button>
+</section></div><div role="status" id="teamNotice" hidden></div>
+<script src="settings.js"></script>
+<script src="realtime.js"></script>
+<script src="transport.js"></script>
+<script src="voice.js"></script>
+<script src="team.js"></script>
+<script src="fflate.js"></script><script src="assets.js"></script><script src="qrcode.js"></script><script src="index.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const hash=location.hash.slice(1);
+const photonInvite=/^P\.[a-f\d-]{36}\.[a-z]+\.[a-f0-9]{24}\.[a-f0-9]{24}$/i.test(hash);
+const guest=photonInvite&&hash.split('.')[1]===window.HARBOR_APP_ID&&['hk','asia','jp'].includes(hash.split('.')[2]);
+const base=location.href.split('#')[0].split('?')[0];
+let saved="";
+try{saved=localStorage.getItem('fog-nick')||''}catch{}
+if(!isSecureContext)$('hint').textContent='本地网页可以联机打牌。麦克风需要 HTTPS 或本机回环地址。';
+$('nickname').value=saved||"旅人"+Math.floor(10+Math.random()*90);
+const emblems=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGcgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIiBzdHJva2U9IiMxNzQ3NjUiPgo8Y2lyY2xlIGN4PSI2MCIgY3k9IjIxIiByPSIxMyIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxwYXRoIGQ9Ik02MCAzNCBWMTA2IE0yOSA0NUg5MSIgc3Ryb2tlLXdpZHRoPSIxMCIvPgo8cGF0aCBkPSJNMTUgNjZRMTkgOTQgNjAgMTA1UTEwMSA5NCAxMDUgNjYiIHN0cm9rZS13aWR0aD0iOCIvPgo8cGF0aCBmaWxsPSIjMTc0NzY1IiBkPSJNOSA1NUwzMyA2OSAxMiA3OFpNMTExIDU1TDg3IDY5IDEwOCA3OFpNNDcgMTAySDczTDYwIDExNVoiLz4KPHBhdGggc3Ryb2tlPSIjYjQ4MTQ5IiBzdHJva2Utd2lkdGg9IjQiIGQ9Ik0yNiA0NEM1MCAxMyA5NiA1OCA1NCA2N1M0MSA5OCA3MiA4NyIvPjwvZz48L3N2Zz4NCg==", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGcgc3Ryb2tlPSIjOWUzYjJkIiBzdHJva2Utd2lkdGg9IjQiIGZpbGw9IiNkYTY4NGMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPgo8cGF0aCBkPSJNNDAgODlMMjggMTA0IDQ4IDEwNiA2MCA5OSA3MiAxMDYgOTIgMTA0IDgwIDg5WiIvPgo8cGF0aCBkPSJNNTcgMTAwUS00IDc0IDkgNDlROCAzMyAyMyAzMiBRMjcgMTcgNDIgMjEgUTYwIDIgNzggMjFROTMgMTcgOTcgMzJRMTEyIDMzIDExMSA0OVExMjQgNzQgNjMgMTAwWiIvPgo8cGF0aCBkPSJNNTcgOTVRMzAgNjkgMTMgNDlNNTggOTNRMzQgNjEgMjQgMzNNNTkgOTNMNDMgMjJNNjAgOTNWMTZNNjEgOTNMNzcgMjJNNjIgOTNRODYgNjEgOTYgMzNNNjMgOTVROTAgNjkgMTA3IDQ5IiBzdHJva2U9IiNmZmRhYTAiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iOTYiIHI9IjEzIiBmaWxsPSIjZmZmM2M5Ii8+PC9nPjwvc3ZnPg0K", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGcgZmlsbD0iIzFkNjQ1YSIgc3Ryb2tlPSIjMTY0ZTQ2IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj4KPHBhdGggZD0iTTggODBRNTUgOTEgMTEzIDc0TDkxIDk3SDI3WiIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxwYXRoIGQ9Ik01NCAxMFY4NyIgZmlsbD0ibm9uZSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PHBhdGggZmlsbD0iI2I4NWIzNSIgZD0iTTUzIDlMMjUgMTYgNTMgMjRaIi8+CjxwYXRoIGQ9Ik02MCAxOVE5MSAzMiAxMDIgNjhRNzggNjQgNTkgNzRRNjggNDYgNjAgMTlaTTQ4IDI4TDEyIDczUTI1IDcwIDQ4IDc2WiIvPgo8cGF0aCBkPSJNNjMgMzNMODggNDNNNjUgNDhMOTUgNTVNMzYgNDdMNDggNDgiIHN0cm9rZT0iI2Y1ZDQ5MCIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZS13aWR0aD0iNCIgZD0iTTYgMTA1UTE1IDk4IDI0IDEwNVQ0MiAxMDVUNjAgMTA1VDc4IDEwNVQ5NiAxMDVUMTE0IDEwNSIvPjwvZz48L3N2Zz4NCg==", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNjAiIGhlaWdodD0iMzYwIiB2aWV3Qm94PSIwIDAgMTIwIDEyMCI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzljNjc0NSIgc3Ryb2tlLXdpZHRoPSIzIi8+CjxwYXRoIGQ9Ik0xOSAxOUw2MCA0MCAxMDEgMTkgODAgNjAgMTAxIDEwMSA2MCA4MCAxOSAxMDEgNDAgNjBaIiBmaWxsPSIjY2E4NzM4Ii8+CjxwYXRoIGQ9Ik02MCAyTDczIDQ2IDExOCA2MCA3MyA3NCA2MCAxMTggNDcgNzQgMiA2MCA0NyA0NloiIGZpbGw9IiM2NzQyNjkiIHN0cm9rZT0iIzU2MzA1NyIgc3Ryb2tlLXdpZHRoPSIyIi8+CjxwYXRoIGQ9Ik02MCA1VjYwTDczIDQ2Wk0xMTUgNjBINjBMNzMgNzRaTTYwIDExNVY2MEw0NyA3NFpNNSA2MEg2MEw0NyA0NloiIGZpbGw9IiNhMTZiOTYiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI4IiBmaWxsPSIjZjNjZjgzIi8+PC9zdmc+DQo=", "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgMjU2IDI1NiI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSIyNDgiIGhlaWdodD0iMjQ4IiByeD0iNTAiIGZpbGw9IiMwOTIzMmMiIHN0cm9rZT0iI2QxOWE1MCIgc3Ryb2tlLXdpZHRoPSI4Ii8+CjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U5YjY2NSI+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSI4NSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSI3NiIgc3Ryb2tlLWRhc2hhcnJheT0iMiA4IiBzdHJva2Utd2lkdGg9IjgiLz48L2c+CjxwYXRoIGZpbGw9IiNjYjgyNDAiIGQ9Ik02NiA2NkwxMjggMTAwIDE5MCA2NiAxNTYgMTI4IDE5MCAxOTAgMTI4IDE1NiA2NiAxOTAgMTAwIDEyOFoiLz4KPHBhdGggZmlsbD0iI2ZmZTRhMCIgZD0iTTEyOCAxNEwxNTIgMTA0IDI0MiAxMjggMTUyIDE1MiAxMjggMjQyIDEwNCAxNTIgMTQgMTI4IDEwNCAxMDRaIi8+CjxwYXRoIGZpbGw9IiNhODY2MzAiIGQ9Ik0xMjggMTRWMTI4TDE1MiAxMDRaTTI0MiAxMjhIMTI4TDE1MiAxNTJaTTEyOCAyNDJWMTI4TDEwNCAxNTJaTTE0IDEyOEgxMjhMMTA0IDEwNFoiLz4KPGNpcmNsZSBjeD0iMTI4IiBjeT0iMTI4IiByPSIxNSIgZmlsbD0iIzFiNDI0NiIgc3Ryb2tlPSIjZmZkOThiIiBzdHJva2Utd2lkdGg9IjUiLz48L3N2Zz4K"], rimColors=['#edb75c','#59d9b2','#ff8170','#bfa9ff'];
+let avatar={icon:4,frame:0,photo:''},draftAvatar,profilePending='',uploadTask=0;
+function validPortrait(a){
+ return a&&Number.isInteger(a.icon)&&a.icon>=0&&a.icon<=5&&Number.isInteger(a.frame)&&a.frame>=0&&a.frame<4&&typeof a.photo==='string'&&(a.icon===5?/^[a-zA-Z0-9+/]{16384}$/.test(a.photo):a.photo==='')
+}
+try{const a=JSON.parse(localStorage.getItem('fog-avatar'));if(validPortrait(a))avatar=a}catch{}
+function drawFace(img,a){
+ img.style.borderColor=rimColors[a.frame];img.classList.toggle('photo',a.icon===5);
+ if(a.icon!==5){img.src=emblems[a.icon];return}
+ const c=document.createElement('canvas');c.width=c.height=64;
+ const ctx=c.getContext('2d'),im=ctx.createImageData(64,64),raw=atob(a.photo);
+ for(let i=0,k=0;i<raw.length;i+=3,k+=4){
+  im.data[k]=raw.charCodeAt(i);im.data[k+1]=raw.charCodeAt(i+1);im.data[k+2]=raw.charCodeAt(i+2);im.data[k+3]=255
+ }
+ ctx.putImageData(im,0,0);img.src=c.toDataURL()
+}
+function renderProfile(){
+ drawFace($('profilePreview'),draftAvatar);
+ [...$('faces').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===draftAvatar.icon));
+ [...$('frames').children].forEach((el,i)=>el.setAttribute('aria-pressed',i===draftAvatar.frame))
+}
+for(let i=0;i<6;i++){
+ const btn=document.createElement('button');btn.type='button';btn.setAttribute('aria-label',['船锚','海螺','帆船','星辰','罗盘','上传头像'][i]);
+ if(i===5){btn.textContent='上传';btn.onclick=()=>$('avatarUpload').click()}
+ else{
+  const face=document.createElement('img');face.className='face';face.src=emblems[i];face.alt='';btn.append(face);
+  btn.onclick=()=>{draftAvatar.icon=i;draftAvatar.photo='';renderProfile()}
+ }
+ $('faces').append(btn)
+}
+rimColors.forEach((v,i)=>{
+ const b=document.createElement('button');b.type='button';b.style.color=v;b.textContent=['鎏金','青玉','珊瑚','紫晶'][i];
+ b.setAttribute('aria-label',b.textContent+'头像框');b.onclick=()=>{draftAvatar.frame=i;renderProfile()};$('frames').append(b)
+});
+$('avatarUpload').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ if(file.size>16*1024*1024||!/^image\/(png|jpeg|webp|heic|heif)$/i.test(file.type)){$('nameError').textContent='请选择 16 MB 以内的 JPG、PNG 或手机照片';return}
+ const url=URL.createObjectURL(file),img=new Image(),task=++uploadTask;
+ $('nameError').textContent='正在裁剪…';$('saveName').disabled=true;
+ try{
+  img.src=url;await img.decode();if(task!==uploadTask)return;
+  const n=Math.min(img.naturalWidth,img.naturalHeight);
+  if(!n||img.naturalWidth*img.naturalHeight>64000000)throw Error();
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const ctx=c.getContext('2d');ctx.fillStyle='#ffedce';ctx.fillRect(0,0,64,64);
+  ctx.drawImage(img,(img.naturalWidth-n)/2,(img.naturalHeight-n)/2,n,n,0,0,64,64);
+  const a=ctx.getImageData(0,0,64,64).data;let raw='';
+  for(let i=0;i<a.length;i+=4)raw+=String.fromCharCode(a[i],a[i+1],a[i+2]);
+  draftAvatar.icon=5;draftAvatar.photo=btoa(raw);renderProfile();$('nameError').textContent=''
+ }catch{if(task===uploadTask)$('nameError').textContent='未能读取图片，请改用 JPG 或 PNG'}
+ finally{URL.revokeObjectURL(url);if(task===uploadTask)$('saveName').disabled=false}
+};
+drawFace($('homeAvatar'),avatar);
+window.harborProfile={
+ open:()=>$('rename').click(),
+ read:()=>JSON.stringify(avatar),
+ take(){const v=profilePending;profilePending='';return v},
+ save(name){
+ const value=String(name).trim().replace(/[\r\n\t]/g,'').slice(0,7);
+ if(!value)return false;
+ $('nickname').value=value;
+ if(window.harborConfig)window.harborConfig.nick=value;
+ if(window.harborAccount?.patch({nick:value}))return true;
+ try{localStorage.setItem('fog-nick',value);return true}catch{return false}
+}};
+$('rename').onclick=()=>{
+ uploadTask++;$('saveName').disabled=false;draftAvatar={...avatar};renderProfile();
+ $('newName').value=$('nickname').value;$('nameError').textContent='';
+ $('identity').showModal();$('newName').select()
+};
+$('cancelName').onclick=()=>$('identity').close();
+$('profileForm').onsubmit=e=>{
+ e.preventDefault();
+ const name=$('newName').value.trim();
+ if(!name){$('nameError').textContent='昵称不能为空';return}
+ if(!harborProfile.save(name)){$('nameError').textContent='本机存储不可用，昵称仅本次有效';return}
+ try{if(!window.harborAccount?.patch({avatar:{...draftAvatar}}))localStorage.setItem('fog-avatar',JSON.stringify(draftAvatar))}catch{$('nameError').textContent='头像未保存，请检查本机存储';return}
+ avatar={...draftAvatar};paintHall();drawFace($('homeAvatar'),avatar);
+ if(window.harborConfig)profilePending=name;
+ $('identity').close();$('msg').textContent='资料已保存 · '+name;
+ if(window.harborConfig)$('canvas').focus()
+};
+$('appid').value=window.HARBOR_APP_ID||"";
+try{const region=localStorage.getItem('fog-region');if(['hk','asia','jp'].includes(region))$('region').value=region}catch{}
+
+let partyPage=false;
+const modeNames=['暗牌交锋','吹牛骰子','德州扑克','炸金花','浦城炸弹','浦城麻将','福州麻将','四川麻将'];
+const icons=['♠','⚄','♦','♣','★','中','金','川'];
+const styleNames=["赤帆旧客","雪雾领航员","暗潮密探","绯夜伯爵","云朵小狗","月影暗夜兔","蜂蜜小熊"],costs=[0,160,260,420,480,520,560],effects=["港湾星火","云海星雨","月影幻光","蜜糖金雨"],effectCost=[0,180,200,220];
+let effectTab=false;
+function walletKey(){return window.harborAccount?.active()?'fog-closet-'+JSON.parse(harborAccount.crew())[0]:'fog-closet-local'}
+function balance(){
+ let a;try{a=JSON.parse(localStorage.getItem(walletKey()))}catch{}
+ if(!a||!Number.isInteger(a.coins)||!Array.isArray(a.owned))a={skin:0,coins:300,owned:[0]};
+ if(!a.owned.includes(a.skin))a.skin=0;
+ if(!Array.isArray(a.effects_owned))a.effects_owned=[0];
+ if(!a.effects_owned.includes(a.effect))a.effect=0;
+ return a
+}
+function character(el,n){
+ el.style.backgroundImage=n>=4?'url("skin_'+['cloud','moon','honey'][n-4]+'.svg")':'';
+ el.style.backgroundSize=n>=4?'contain':'200% 200%';
+ el.style.backgroundPosition=n>=4?'center':(n%2?'100%':'0')+' '+(n>1?'100%':'0')
+}
+function paintHall(){
+ const a=balance();$('profileName').textContent=$('nickname').value;$('wallet').textContent=a.coins;character($('homeSkin'),a.skin);
+ $('heading').textContent=guest?'好友邀请':partyPage?'雾港契约 · 海克斯':'好友牌桌 · '+modeNames[Number($('kind').value)];
+}
+function shelf(){
+ const a=balance(),effect=effectTab,items=effect?effects:styleNames,prices=effect?effectCost:costs;
+ const asset=effect?'effect':'skin',bag=effect?'effects_owned':'owned';
+ $('outfits').setAttribute('aria-pressed',!effect);$('finishes').setAttribute('aria-pressed',effect);
+ $('shopBal').textContent='◆  '+a.coins+' 雾港币';$('shelves').replaceChildren();
+ items.forEach((name,i)=>{
+  const tile=document.createElement('article'),img=document.createElement('div'),b=document.createElement('button'),title=document.createElement('label');
+  if(effect){img.className='effect';img.textContent=['✧','☁','☾','✤'][i];img.style.color=['#ffe082','#a2e8ff','#dcaff5','#ea9941'][i]}
+  else{img.className='cutout';character(img,i)}
+  title.textContent=name;
+  b.textContent=a[asset]===i?'使用中':a[bag].includes(i)?'装备':'◆ '+prices[i]+' 购买';
+  b.disabled=a[asset]===i;b.className=a[bag].includes(i)?'':'primary';
+  b.onclick=()=>{
+   const v=balance();
+   if(!v[bag].includes(i)){
+    if(v.coins<prices[i]){$('shopMsg').textContent='还差 '+(prices[i]-v.coins)+' 枚雾港币，完成对局可获得';return}
+    if(!b.dataset.ok){shelf();const next=$('shelves').children[i].querySelector('button');next.dataset.ok='1';next.textContent='确认扣除 '+prices[i]+' 币';return}
+    v.coins-=prices[i];v[bag].push(i)
+   }
+   v[asset]=i;
+   if(!effect&&i>=4){if(!v.effects_owned.includes(i-3))v.effects_owned.push(i-3);v.effect=i-3}
+   try{localStorage.setItem(walletKey(),JSON.stringify(v))}catch{$('shopMsg').textContent='未能保存，请检查本机存储';return}
+   $('shopMsg').textContent='已装备 · '+name;paintHall();shelf()
+  };
+  tile.append(img,title,b);$('shelves').append(tile)
+ })
+}
+$('outfits').onclick=()=>{effectTab=false;shelf()};
+$('finishes').onclick=()=>{effectTab=true;shelf()};
+$('shopOpen').onclick=()=>{shelf();$('store').showModal()};
+$('shopClose').onclick=()=>$('store').close();
+function modeSelect(i){
+ $('kind').value=String(i);
+ document.querySelectorAll('#modePage button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.kind===String(i)));
+ paintHall()
+}
+function navPage(fun){
+ partyPage=fun;
+ $('partyTab').setAttribute('aria-pressed',fun);$('classicTab').setAttribute('aria-pressed',!fun);
+ $('classicList').hidden=fun;$('partyList').hidden=!fun;
+ modeSelect(fun&&Number($('kind').value)>3?0:Number($('kind').value))
+}
+for(let j=0;j<2;j++)modeNames.slice(0,j?4:8).forEach((name,i)=>{
+ const b=document.createElement('button');b.type='button';b.dataset.kind=i;
+ b.innerHTML=j?name+'<small>'+['真伪侦察 · 星辰','全桌探点 · 重摇','窥视河牌 · 推演','暗手透视 · 换牌'][i]+'</small>':'<b aria-hidden="true">'+icons[i]+'</b>'+name;
+ b.onclick=()=>modeSelect(i);$(j?'partyGames':'classicList').append(b)
+});
+$('nickname').oninput=paintHall;
+$('classicTab').onclick=()=>navPage(false);$('partyTab').onclick=()=>navPage(true);$('kind').onchange=()=>modeSelect(Number($('kind').value));
+$('nav').hidden=guest;$('modePage').hidden=guest;
+navPage(false);
+$('joinPanel').addEventListener('toggle',()=>{if($('joinPanel').open)$('joinPanel').scrollIntoView({block:'end'})});
+if(window.MobileBridge?.tableMode)MobileBridge.tableMode(false);
+if(['appassets.androidplatform.net','127.0.0.1','localhost'].includes(location.hostname)||window.chrome?.webview){
+ setTimeout(()=>{if(!window.harborConfig&&window.Engine?.load)Engine.load('index',32012415).catch(()=>Engine.unload())},350)
+}
+
+window.clearHarborInvite=()=>{
+ $('invite').value='';$('msg').textContent='';
+ try{sessionStorage.removeItem('fog-invite-link')}catch{}
+ if(location.hash)history.replaceState(null,'',base);
+};
+$('clearInvite').onclick=()=>{clearHarborInvite();$('invite').focus()};
+$('cancelInvite').onclick=()=>{clearHarborInvite();location.reload()};
+$('cancelInvite').hidden=!guest;
+harborTeam.available(!guest);
+$('friends').hidden=guest;
+$('create').hidden=guest; $('joinPanel').hidden=guest;
+if(guest){
+ $('heading').textContent='好友邀请 · '+({hk:'中国香港',asia:'新加坡',jp:'日本'}[hash.split('.')[2]]);
+ $('start').textContent="加入好友房";
+ $('hint').textContent="进入房间后可开启语音，默认关麦。";
+}
+window.harborShare={copy:async text=>{
+ try{
+  text=String(text);
+  // App-local URLs cannot be opened in an external browser. Copy only the interoperable room token.
+  const roomToken=text.includes('#')?text.slice(text.lastIndexOf('#')+1):text;
+  if((location.hostname==='appassets.androidplatform.net'||location.hostname==='127.0.0.1'||location.hostname==='localhost'||location.protocol==='http:')&&/^P\.[a-f\d-]{36}\.[a-z]+\.[a-f0-9]{24}\.[a-f0-9]{24}$/i.test(roomToken)) text=roomToken;
+  if(window.webkit?.messageHandlers?.harborCopy){window.webkit.messageHandlers.harborCopy.postMessage(text);showCopied();return}
+  if(window.MobileBridge){window.MobileBridge.copyInvite(text);showCopied();return}
+  if(window.chrome&&window.chrome.webview){window.chrome.webview.postMessage('copy:'+text);showCopied();return}
+  await navigator.clipboard.writeText(text);showCopied()
+ }
+ catch{prompt("长按复制，再发给好友",text)}
+}};
+function showCopied(){
+ let b=document.createElement("div");b.textContent="复制成功，可发送给朋友";
+ b.style.cssText="position:fixed;left:50%;top:10%;transform:translateX(-50%);white-space:nowrap;padding:12px 26px;background:#08292d;color:#fff4d8;border:1px solid #eabb71;border-radius:10px";
+ document.body.append(b);setTimeout(()=>b.remove(),2300)
+}
+async function run(solo,direct="",manage=false,native=false){
+ if($('gate').hidden||window.harborAccount?.loading)return;
+ if($('identity').open)$('identity').close();if($('store').open)$('store').close();
+ const id=$('appid').value.trim(), nick=$('nickname').value.trim()||'旅人';
+ if(!solo&&!guest&&!direct&&!/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id)){
+   $('msg').textContent="请填写 Realtime App ID。加入好友房请直接打开邀请链接。";return
+ }
+ try{harborProfile.save(nick);if(!guest&&!solo)localStorage.setItem('fog-region',$('region').value)}catch{}
+ if(!window.Engine||!window.fogNet){$('msg').textContent='游戏资源未加载完成，请刷新重试';$('reloadWeb').hidden=false;return}
+ const cfg={mode:solo?'solo':guest?'guest':'photon',id,kind:Number($('kind').value),region:$('region').value,nick,base,link:location.href};
+ if(guest){try{const savedLink=sessionStorage.getItem('fog-invite-link');if(savedLink && savedLink.endsWith('#'+hash))cfg.link=savedLink}catch{}}
+ if(direct){cfg.mode='guest';cfg.link=direct}
+ if(manage)cfg.mode='friends';cfg.party=partyPage&&cfg.kind<4;cfg.instant=true;
+ if(native&&!guest&&!direct){cfg.mode="home";cfg.instant=false}
+ if(native&&guest)cfg.mode="guest";
+ if(window.MobileBridge?.tableMode)MobileBridge.tableMode(true);
+ harborTeam.available(false);
+ window.harborConfig=cfg;
+ if(cfg.mode==='photon')window.fogNet?.prepare?.(cfg.id,cfg.region);
+ if(cfg.mode==='guest'&&window.fogNet?.prime)window.fogNet.prime(cfg.link);
+ $('dock').classList.add('busy');$('gate').hidden=true;$('progress').hidden=false;$('progress').removeAttribute('value');
+ $('msg').textContent=solo?'正在载入牌桌…':guest?'正在进入好友房…':'正在连接 '+$('region').selectedOptions[0].textContent+'…';
+ try{
+   if(Engine.getMissingFeatures({threads:false}).length) throw Error("此浏览器不支持 WebGL 2 或 WebAssembly，请用新版 Safari / Chrome");
+   window.harborFit();const engine=new Engine({executable:"index",canvas:$('canvas'),canvasResizePolicy:0,fileSizes:window.harborSizes,experimentalVK:true,focusCanvasOnStart:true,ensureCrossOriginIsolationHeaders:false});
+   await engine.startGame({onProgress:(n,t)=>{if(t){$('progress').max=t;$('progress').value=n}}});
+   $('dock').hidden=true;document.body.classList.add('play');window.harborFit();requestAnimationFrame(window.harborFit);$('canvas').focus();if(native)$('nativeLoading').hidden=true
+ }catch(err){$('dock').classList.remove('busy');$('reloadWeb').hidden=false;window.fogNet?.close?.();window.MobileBridge?.tableMode?.(false);window.harborConfig=null;harborTeam.available(!guest);console.error(err);$('msg').textContent="启动失败，请刷新或在系统浏览器中打开。"+String(err);$('progress').hidden=true;$('gate').hidden=false;if(native){$('nativeStatus').textContent='游戏加载失败，请重新加载';$('nativeRetry').hidden=false}}
+}
+$('gate').onsubmit=e=>{e.preventDefault();if(!guest&&$('joinPanel').open&&$('invite').value.trim())$('joinInvite').click();else run(false)};
+$('solo').hidden=guest;$('solo').onclick=()=>run(true);
+$('friends').onclick=()=>run(true,'',true);
+$('joinInvite').onclick=()=>{
+ const raw=$('invite').value.trim();
+ harborProfile.save($('nickname').value.trim());
+ let token=raw.includes('#')?raw.slice(raw.lastIndexOf('#')+1):raw;
+ const validPhoton=/^P\.[a-f\d-]{36}\.[a-z]+\.[a-f0-9]{24}\.[a-f0-9]{24}$/i.test(token);
+ if(!validPhoton||token.split('.')[1]!==window.HARBOR_APP_ID||!['hk','asia','jp'].includes(token.split('.')[2])){$('msg').textContent='邀请码不完整或不属于雾港夜局，请重新复制。';return}
+ run(false,base+'#'+token);
+};
+</script>
+<script src="sharing.js"></script>
+<script src="ui_audio.js"></script>
+</body></html>
